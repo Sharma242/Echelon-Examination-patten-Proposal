@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Pattern Proposal · CSE Department</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060B14;
+  --surface: #0C1420;
+  --card: #101827;
+  --border: rgba(100,180,255,0.1);
+  --a1: #3B82F6;
+  --a2: #06B6D4;
+  --a3: #8B5CF6;
+  --a4: #10B981;
+  --a5: #F59E0B;
+  --locked: #374151;
+  --locked-text: #6B7280;
+  --text: #E2EAF8;
+  --muted: #4B5563;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:none}
+
+.cursor{position:fixed;width:10px;height:10px;background:var(--a2);border-radius:50%;pointer-events:none;z-index:9999;mix-blend-mode:screen}
+.cursor-ring{position:fixed;width:32px;height:32px;border:1.5px solid rgba(6,182,212,0.4);border-radius:50%;pointer-events:none;z-index:9998;transition:all 0.15s ease}
+
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:0.35}
+.content{position:relative;z-index:1}
+
+/* NAV */
+nav{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:100;background:rgba(10,16,28,0.85);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:100px;padding:8px 20px;display:flex;gap:4px;opacity:0;animation:fadeIn 0.8s 1.2s forwards}
+nav a{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:100px;transition:all 0.2s}
+nav a:hover,nav a.active{background:rgba(59,130,246,0.12);color:var(--a2)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 40px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 40%,rgba(59,130,246,0.1) 0%,transparent 70%)}
+
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.25);border-radius:100px;padding:6px 20px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.18em;color:var(--a2);text-transform:uppercase;margin-bottom:32px;opacity:0;animation:fadeUp 0.7s 0.2s forwards}
+.pulse-dot{width:6px;height:6px;background:var(--a2);border-radius:50%;animation:pulseDot 1.6s infinite}
+
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(32px,6.5vw,80px);font-weight:800;line-height:1.0;letter-spacing:-0.03em;margin-bottom:20px;opacity:0;animation:fadeUp 0.8s 0.4s forwards}
+.hero-title .hl-cyan{color:var(--a2)}
+.hero-title .hl-blue{color:var(--a1)}
+
+.hero-sub{font-size:17px;color:#7B8FAA;max-width:520px;line-height:1.75;margin-bottom:52px;opacity:0;animation:fadeUp 0.8s 0.6s forwards}
+
+/* Split authority pills */
+.authority-split{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;opacity:0;animation:fadeUp 0.8s 0.8s forwards}
+.auth-pill{border-radius:18px;padding:22px 36px;text-align:center;position:relative;overflow:hidden;min-width:180px}
+.auth-pill.yours{background:linear-gradient(135deg,rgba(59,130,246,0.15),rgba(6,182,212,0.1));border:1px solid rgba(59,130,246,0.35)}
+.auth-pill.uni{background:rgba(55,65,81,0.3);border:1px dashed rgba(107,114,128,0.35)}
+.auth-pill .pill-num{font-family:'Syne',sans-serif;font-size:50px;font-weight:800;line-height:1}
+.auth-pill.yours .pill-num{color:var(--a1)}
+.auth-pill.uni .pill-num{color:var(--locked-text)}
+.auth-pill .pill-label{font-size:12px;font-family:'Space Mono',monospace;letter-spacing:0.08em;margin-top:4px}
+.auth-pill.yours .pill-label{color:var(--a2)}
+.auth-pill.uni .pill-label{color:var(--muted)}
+.auth-pill .pill-tag{display:inline-block;margin-top:10px;font-size:10px;font-family:'Space Mono',monospace;letter-spacing:0.12em;text-transform:uppercase;padding:3px 10px;border-radius:100px}
+.auth-pill.yours .pill-tag{background:rgba(59,130,246,0.15);color:var(--a1)}
+.auth-pill.uni .pill-tag{background:rgba(107,114,128,0.12);color:var(--muted)}
+
+.authority-hint{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.12em;color:var(--muted);text-align:center;opacity:0;animation:fadeUp 0.8s 1.0s forwards}
+
+.scroll-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:fadeIn 1s 1.8s forwards}
+.scroll-hint span{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:0.22em;color:var(--muted);text-transform:uppercase}
+.scroll-arrow{width:26px;height:26px;border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;animation:bounce 2s infinite;color:var(--a2);font-size:12px}
+
+/* SECTION WRAPPER */
+section{max-width:1160px;margin:0 auto;padding:90px 40px}
+.sec-tag{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.22em;color:var(--a2);text-transform:uppercase;margin-bottom:14px}
+.sec-title{font-family:'Syne',sans-serif;font-size:clamp(26px,4vw,50px);font-weight:800;line-height:1.1;margin-bottom:18px}
+.sec-desc{color:#7B8FAA;font-size:15px;line-height:1.85;max-width:580px;margin-bottom:60px}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+
+/* ====== OVERVIEW DONUT ====== */
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
+@media(max-width:760px){.overview-grid{grid-template-columns:1fr}}
+
+.donut-wrap{position:relative;display:flex;align-items:center;justify-content:center}
+#donut-canvas{max-width:300px}
+.donut-center{position:absolute;text-align:center}
+.donut-center .d-big{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;line-height:1}
+.donut-center .d-small{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:0.1em}
+
+.legend-stack{display:flex;flex-direction:column;gap:14px}
+.leg-item{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:14px;border:1px solid var(--border);cursor:default;transition:all 0.3s;position:relative;overflow:hidden}
+.leg-item.yours-item{background:var(--card)}
+.leg-item.locked-item{background:rgba(55,65,81,0.15);border-style:dashed;opacity:0.65}
+.leg-item:hover.yours-item{border-color:rgba(99,179,255,0.3);transform:translateX(5px)}
+.leg-bar-fill{position:absolute;left:0;top:0;bottom:0;opacity:0.07;transition:width 1s cubic-bezier(0.16,1,0.3,1);width:0}
+.leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.locked-item .leg-dot{background:var(--locked)!important}
+.leg-name{font-size:14px;font-weight:500}
+.leg-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.leg-marks{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;margin-left:auto;flex-shrink:0}
+.locked-item .leg-marks{color:var(--locked-text)!important}
+.lock-icon{font-size:13px;margin-left:6px;opacity:0.5}
+
+/* ====== INTERNAL 40 DEEP DIVE ====== */
+.internal-hero-bar{background:linear-gradient(135deg,rgba(59,130,246,0.08),rgba(6,182,212,0.06));border:1px solid rgba(59,130,246,0.2);border-radius:20px;padding:36px 40px;margin-bottom:48px;display:flex;align-items:center;gap:32px;flex-wrap:wrap}
+.i40-num{font-family:'Syne',sans-serif;font-size:80px;font-weight:800;color:var(--a1);line-height:1;flex-shrink:0}
+.i40-info h3{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-bottom:8px}
+.i40-info p{color:#7B8FAA;font-size:14px;line-height:1.7;max-width:500px}
+.i40-tag{display:inline-block;margin-top:12px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.25);border-radius:100px;padding:4px 14px;font-family:'Space Mono',monospace;font-size:10px;color:var(--a1);letter-spacing:0.1em}
+
+/* Component cards */
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
+.comp-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:30px;position:relative;overflow:hidden;opacity:0;transform:translateY(28px);transition:opacity 0.55s,transform 0.55s,box-shadow 0.3s,border-color 0.3s}
+.comp-card.visible{opacity:1;transform:translateY(0)}
+.comp-card:hover{box-shadow:0 24px 50px rgba(0,0,0,0.5);border-color:rgba(100,180,255,0.22)}
+.comp-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:20px 20px 0 0}
+.c1::after{background:linear-gradient(90deg,var(--a1),var(--a2))}
+.c2::after{background:linear-gradient(90deg,var(--a3),#EC4899)}
+.c3::after{background:linear-gradient(90deg,var(--a4),#84CC16)}
+
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.card-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.c1 .card-icon{background:rgba(59,130,246,0.1)}
+.c2 .card-icon{background:rgba(139,92,246,0.1)}
+.c3 .card-icon{background:rgba(16,185,129,0.1)}
+
+.card-marks{text-align:right}
+.card-marks .cm-num{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;line-height:1}
+.card-marks .cm-sub{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace}
+.c1 .cm-num{color:var(--a1)}
+.c2 .cm-num{color:var(--a3)}
+.c3 .cm-num{color:var(--a4)}
+
+.card-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:8px}
+.card-desc{font-size:13px;color:#7B8FAA;line-height:1.7;margin-bottom:20px}
+.crit-list{display:flex;flex-direction:column;gap:7px}
+.crit{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:#9BAABB;line-height:1.4}
+.crit-dot{width:5px;height:5px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.c1 .crit-dot{background:var(--a1)}
+.c2 .crit-dot{background:var(--a3)}
+.c3 .crit-dot{background:var(--a4)}
+
+/* midterm sections */
+.midterm-sections{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.mt-sec{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.mt-sec-label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--a3);margin-bottom:6px}
+.mt-sec-title{font-size:12px;font-weight:600;margin-bottom:2px}
+.mt-sec-marks{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--a3)}
+
+/* ATTENDANCE */
+.attend-section{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.attend-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center}
+@media(max-width:760px){.attend-grid{grid-template-columns:1fr}}
+
+.attend-info .sec-title{margin-bottom:12px}
+.attend-info p{color:#7B8FAA;font-size:14px;line-height:1.8}
+
+.attend-rows{display:flex;flex-direction:column;gap:12px}
+.arow{display:flex;align-items:center;gap:14px}
+.arow-label{font-family:'Space Mono',monospace;font-size:10px;color:#7B8FAA;width:86px;flex-shrink:0}
+.arow-track{flex:1;height:9px;background:rgba(255,255,255,0.04);border-radius:100px;overflow:hidden}
+.arow-fill{height:100%;border-radius:100px;width:0;transition:width 1.2s cubic-bezier(0.16,1,0.3,1)}
+.arow-score{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;width:22px;text-align:right;flex-shrink:0}
+
+/* LOCKED SECTION */
+.locked-section{background:repeating-linear-gradient(45deg,rgba(55,65,81,0.04) 0px,rgba(55,65,81,0.04) 4px,transparent 4px,transparent 16px);border-top:1px solid rgba(107,114,128,0.15);border-bottom:1px solid rgba(107,114,128,0.15)}
+.locked-section section{padding:70px 40px}
+.locked-banner{display:flex;align-items:center;gap:16px;background:rgba(55,65,81,0.2);border:1px dashed rgba(107,114,128,0.3);border-radius:16px;padding:20px 28px;margin-bottom:36px}
+.lock-big{font-size:32px}
+.locked-banner-text h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--locked-text);margin-bottom:4px}
+.locked-banner-text p{font-size:13px;color:var(--muted);line-height:1.6;max-width:580px}
+.locked-exam-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;opacity:0.55}
+@media(max-width:760px){.locked-exam-grid{grid-template-columns:1fr}}
+.lexam-card{background:rgba(55,65,81,0.12);border:1px dashed rgba(107,114,128,0.25);border-radius:16px;padding:24px}
+.lexam-sec{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.lexam-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--locked-text);margin-bottom:4px}
+.lexam-marks{font-family:'Syne',sans-serif;font-size:40px;font-weight:800;color:rgba(107,114,128,0.5);line-height:1;margin-bottom:4px}
+.lexam-sub{font-size:11px;color:var(--muted)}
+.lexam-list{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.lexam-list li{list-style:none;font-size:12px;color:var(--muted);padding-left:14px;position:relative;line-height:1.5}
+.lexam-list li::before{content:'–';position:absolute;left:0;color:rgba(107,114,128,0.4)}
+
+/* SUMMARY TABLE */
+.table-section{background:var(--surface);border-top:1px solid var(--border)}
+.table-wrap{border-radius:18px;overflow:hidden;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:rgba(59,130,246,0.06);border-bottom:1px solid var(--border)}
+th{padding:16px 24px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--a2);text-align:left}
+td{padding:16px 24px;font-size:14px;border-bottom:1px solid rgba(100,180,255,0.05);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.tr-yours td{background:rgba(59,130,246,0.03)}
+.tr-locked td{background:transparent;opacity:0.5}
+.tr-total{background:linear-gradient(90deg,rgba(59,130,246,0.07),rgba(6,182,212,0.05))!important;border-top:1px solid var(--border)!important}
+.tr-total td{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;border-bottom:none!important}
+.mnum{font-family:'Syne',sans-serif;font-weight:700;font-size:19px}
+.pbar{width:100%;height:5px;background:rgba(255,255,255,0.04);border-radius:100px;overflow:hidden;margin-top:5px}
+.pfill{height:100%;border-radius:100px;width:0;transition:width 1.2s cubic-bezier(0.16,1,0.3,1)}
+.type-badge{font-size:11px;padding:3px 10px;border-radius:100px;font-family:'Space Mono',monospace;letter-spacing:0.05em}
+.badge-yours{background:rgba(59,130,246,0.1);color:var(--a1)}
+.badge-locked{background:rgba(107,114,128,0.1);color:var(--muted)}
+
+/* CONCLUSION */
+.conclusion{text-align:center;padding:110px 40px;position:relative;overflow:hidden}
+.conclusion::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 100%,rgba(59,130,246,0.08) 0%,transparent 70%)}
+.conclusion h2{font-family:'Syne',sans-serif;font-size:clamp(26px,5vw,56px);font-weight:800;margin-bottom:18px}
+.conclusion p{color:#7B8FAA;font-size:15px;max-width:520px;margin:0 auto 44px;line-height:1.8}
+.pillars{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:52px}
+.pillar{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 22px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;transition:all 0.3s}
+.pillar:hover{border-color:rgba(100,180,255,0.28);transform:translateY(-2px)}
+.dept-badge{display:inline-block;background:rgba(59,130,246,0.07);border:1px solid rgba(59,130,246,0.2);border-radius:14px;padding:18px 36px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.1em;color:var(--a2)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.75)}}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <a href="#hero" class="active">Intro</a>
+  <a href="#internal">Our 40 Marks</a>
+  <a href="#attendance">Attendance</a>
+  <a href="#external">University Exam</a>
+  <a href="#summary">Summary</a>
+</nav>
+
+<div class="content">
+
+  <!-- ===== HERO ===== -->
+  <div class="hero" id="hero">
+    <div class="hero-eyebrow">
+      <span class="pulse-dot"></span>
+      Department of Computer Science & Engineering
+    </div>
+    <h1 class="hero-title">
+      Examination Pattern<br>
+      <span class="hl-cyan">Designed</span> by <span class="hl-blue">Ayush Sharma/Stuti Mam</span>
+    </h1>
+    <p class="hero-sub">Basically We control 40 marks. So we propose to use them — purposefully, progressively, and with measurable impact on student outcomes.</p>
+
+    <div class="authority-split">
+      <div class="auth-pill yours">
+        <div class="pill-num">40</div>
+        <div class="pill-label">Internal Marks</div>
+        <div><span class="pill-tag">✦ Department Controlled</span></div>
+      </div>
+      <div style="display:flex;align-items:center;font-family:'Space Mono',monospace;font-size:22px;color:var(--muted);font-weight:700">+</div>
+      <div class="auth-pill uni">
+        <div class="pill-num">60</div>
+        <div class="pill-label">End-Sem Marks</div>
+        <div><span class="pill-tag">🔒 University Governed</span></div>
+      </div>
+      <div style="display:flex;align-items:center;font-family:'Space Mono',monospace;font-size:22px;color:var(--muted);font-weight:700">=</div>
+      <div class="auth-pill" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
+        <div class="pill-num" style="color:var(--text)">100</div>
+        <div class="pill-label" style="color:#7B8FAA">Total Marks</div>
+        <div><span class="pill-tag" style="background:rgba(255,255,255,0.06);color:#7B8FAA">Complete Assessment</span></div>
+      </div>
+    </div>
+    <p class="authority-hint">↑ &nbsp; Our proposal focuses entirely on the 40 internal marks</p>
+
+    <div class="scroll-hint">
+      <span>Explore the proposal</span>
+      <div class="scroll-arrow">↓</div>
+    </div>
+  </div>
+
+  <!-- ===== OVERVIEW DONUT ===== -->
+  <section>
+    <div class="sec-tag">Marks at a Glance</div>
+    <h2 class="sec-title">How the 100 Marks<br>Are Structured</h2>
+    <p class="sec-desc">The university owns 60 marks. We own 40. Below is the full picture — our internal components are highlighted, the external exam is shown for context only.</p>
+
+    <div class="overview-grid">
+      <div class="donut-wrap">
+        <canvas id="donut-canvas" width="300" height="300"></canvas>
+        <div class="donut-center">
+          <div class="d-big" style="color:var(--a1)">40</div>
+          <div class="d-small">OUR MARKS</div>
+        </div>
+      </div>
+      <div class="legend-stack" id="legend">
+        <div class="leg-item yours-item" data-pct="15">
+          <div class="leg-bar-fill" style="background:var(--a1)"></div>
+          <div class="leg-dot" style="background:var(--a1)"></div>
+          <div>
+            <div class="leg-name">Coding Assignments</div>
+            <div class="leg-sub">Programming Tasks</div>
+          </div>
+          <div class="leg-marks" style="color:var(--a1)">15</div>
+        </div>
+        <div class="leg-item yours-item" data-pct="5">
+          <div class="leg-bar-fill" style="background:var(--a3)"></div>
+          <div class="leg-dot" style="background:var(--a3)"></div>
+          <div>
+            <div class="leg-name">Attendance & Participation</div>
+            <div class="leg-sub">Class Engagement</div>
+          </div>
+          <div class="leg-marks" style="color:var(--a3)">5</div>
+        </div>
+        <div class="leg-item yours-item" data-pct="20">
+          <div class="leg-bar-fill" style="background:var(--a2)"></div>
+          <div class="leg-dot" style="background:var(--a2)"></div>
+          <div>
+            <div class="leg-name">Mid-Term Examination</div>
+            <div class="leg-sub">Sessional Assessment</div>
+          </div>
+          <div class="leg-marks" style="color:var(--a2)">20</div>
+        </div>
+        <div class="leg-item locked-item">
+          <div class="leg-dot"></div>
+          <div>
+            <div class="leg-name" style="color:var(--muted)">End-Semester Exam <span class="lock-icon">🔒</span></div>
+            <div class="leg-sub">University Governed — Not Modified</div>
+          </div>
+          <div class="leg-marks">60</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ===== INTERNAL 40 MARKS ===== -->
+  <section id="internal">
+    <div class="sec-tag">Our Proposal — Internal Assessment</div>
+    <h2 class="sec-title">40 Marks,<br>3 Pillars</h2>
+    <p class="sec-desc">Every mark in our control is purposefully allocated across three components that build practical skills, reward consistency, and test conceptual depth.</p>
+
+    <!-- Big 40 banner -->
+    <div class="internal-hero-bar">
+      <div class="i40-num">40</div>
+      <div class="i40-info">
+        <h3>Department-Controlled Internal Assessment</h3>
+        <p>These 40 marks are entirely within our authority to design and administer. We've structured them to ensure continuous engagement, practical coding ability, and mid-semester accountability — skills that matter beyond the exam hall.</p>
+        <span class="i40-tag">✦ Fully Proposed by CSE Department</span>
+      </div>
+    </div>
+
+    <div class="comp-grid">
+      <!-- Coding 15 -->
+      <div class="comp-card c1">
+        <div class="card-top">
+          <div class="card-icon">💻</div>
+          <div class="card-marks">
+            <div class="cm-num">15</div>
+            <div class="cm-sub">marks</div>
+          </div>
+        </div>
+        <h3 class="card-title">Coding Assignments</h3>
+        <p class="card-desc">Regular programming tasks assigned throughout the semester — reinforcing theory with hands-on implementation and building consistent coding habits.</p>
+        <div class="crit-list">
+          <div class="crit"><div class="crit-dot"></div>Correctness of program logic</div>
+          <div class="crit"><div class="crit-dot"></div>Code structure & readability</div>
+          <div class="crit"><div class="crit-dot"></div>Efficiency of solution</div>
+          <div class="crit"><div class="crit-dot"></div>Problem-solving approach</div>
+          <div class="crit"><div class="crit-dot"></div>Timely submission</div>
+        </div>
+      </div>
+
+      <!-- Mid-Term 20 -->
+      <div class="comp-card c2">
+        <div class="card-top">
+          <div class="card-icon">📋</div>
+          <div class="card-marks">
+            <div class="cm-num">20</div>
+            <div class="cm-sub">marks</div>
+          </div>
+        </div>
+        <h3 class="card-title">Mid-Term Examination</h3>
+        <p class="card-desc">A structured sessional exam at the midpoint of the semester — ensuring students don't defer all learning to the end-sem.</p>
+        <div class="midterm-sections">
+          <div class="mt-sec">
+            <div class="mt-sec-label">Section A</div>
+            <div class="mt-sec-title">MCQ & Conceptual</div>
+            <div class="mt-sec-marks">10</div>
+          </div>
+          <div class="mt-sec">
+            <div class="mt-sec-label">Section B</div>
+            <div class="mt-sec-title">Short Coding / Logic</div>
+            <div class="mt-sec-marks">10</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance 5 -->
+      <div class="comp-card c3">
+        <div class="card-top">
+          <div class="card-icon">📅</div>
+          <div class="card-marks">
+            <div class="cm-num">5</div>
+            <div class="cm-sub">marks</div>
+          </div>
+        </div>
+        <h3 class="card-title">Attendance & Participation</h3>
+        <p class="card-desc">A graded attendance scale that rewards regularity and builds academic discipline — because learning happens in the classroom.</p>
+        <div class="crit-list">
+          <div class="crit"><div class="crit-dot"></div>90–100% attendance → 5 marks</div>
+          <div class="crit"><div class="crit-dot"></div>80–89% → 4 marks</div>
+          <div class="crit"><div class="crit-dot"></div>70–79% → 3 marks</div>
+          <div class="crit"><div class="crit-dot"></div>60–69% → 2 marks</div>
+          <div class="crit"><div class="crit-dot"></div>Below 60% → 0–1 mark</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ATTENDANCE DETAIL ===== -->
+  <div class="attend-section" id="attendance">
+    <section>
+      <div class="attend-grid">
+        <div class="attend-info">
+          <div class="sec-tag">Attendance Breakdown — 5 Marks</div>
+          <h2 class="sec-title">Rewarding<br>Consistency</h2>
+          <p>The graded attendance scale is simple and fair — higher presence earns higher marks. It incentivizes students to stay engaged through the entire semester rather than studying only before exams.</p>
+        </div>
+        <div class="attend-rows" id="attend-bars">
+          <div class="arow">
+            <div class="arow-label">90 – 100%</div>
+            <div class="arow-track"><div class="arow-fill" data-w="100" style="background:linear-gradient(90deg,#3B82F6,#06B6D4)"></div></div>
+            <div class="arow-score" style="color:#3B82F6">5</div>
+          </div>
+          <div class="arow">
+            <div class="arow-label">80 – 89%</div>
+            <div class="arow-track"><div class="arow-fill" data-w="80" style="background:linear-gradient(90deg,#8B5CF6,#3B82F6)"></div></div>
+            <div class="arow-score" style="color:#8B5CF6">4</div>
+          </div>
+          <div class="arow">
+            <div class="arow-label">70 – 79%</div>
+            <div class="arow-track"><div class="arow-fill" data-w="60" style="background:linear-gradient(90deg,#10B981,#06B6D4)"></div></div>
+            <div class="arow-score" style="color:#10B981">3</div>
+          </div>
+          <div class="arow">
+            <div class="arow-label">60 – 69%</div>
+            <div class="arow-track"><div class="arow-fill" data-w="40" style="background:linear-gradient(90deg,#F59E0B,#EF4444)"></div></div>
+            <div class="arow-score" style="color:#F59E0B">2</div>
+          </div>
+          <div class="arow">
+            <div class="arow-label">Below 60%</div>
+            <div class="arow-track"><div class="arow-fill" data-w="14" style="background:linear-gradient(90deg,#EF4444,#7F1D1D)"></div></div>
+            <div class="arow-score" style="color:#EF4444">0–1</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== LOCKED: UNIVERSITY EXAM ===== -->
+  <div class="locked-section" id="external">
+    <section>
+      <div class="sec-tag" style="color:var(--muted)">For Reference Only — Not Modified</div>
+      <h2 class="sec-title" style="color:var(--locked-text)">University End-Semester<br>Examination — 60 Marks</h2>
+
+      <div class="locked-banner">
+        <div class="lock-big">🔒</div>
+        <div class="locked-banner-text">
+          <h3>Governed by the University</h3>
+          <p>The structure and conduct of the 60-mark end-semester examination is fixed by the university. This section is displayed for completeness only — our department has no authority to modify it. Our proposal exclusively addresses the 40 internal marks.</p>
+        </div>
+      </div>
+
+      <div class="locked-exam-grid">
+        <div class="lexam-card">
+          <div class="lexam-sec">Section A</div>
+          <div class="lexam-title">MCQ & Conceptual</div>
+          <div class="lexam-marks">20</div>
+          <div class="lexam-sub">marks — university set</div>
+          <ul class="lexam-list">
+            <li>Fundamental theoretical knowledge</li>
+            <li>Time & space complexity</li>
+            <li>Output-based questions</li>
+            <li>Algorithm understanding</li>
+          </ul>
+        </div>
+        <div class="lexam-card">
+          <div class="lexam-sec">Section B</div>
+          <div class="lexam-title">Pseudocode & Logic</div>
+          <div class="lexam-marks">20</div>
+          <div class="lexam-sub">marks — university set</div>
+          <ul class="lexam-list">
+            <li>Output prediction from pseudocode</li>
+            <li>Completing missing logic</li>
+            <li>Identifying errors</li>
+            <li>Writing algorithmic steps</li>
+          </ul>
+        </div>
+        <div class="lexam-card">
+          <div class="lexam-sec">Section C</div>
+          <div class="lexam-title">Programming Problems</div>
+          <div class="lexam-marks">20</div>
+          <div class="lexam-sub">marks — university set</div>
+          <ul class="lexam-list">
+            <li>Problem 1: Moderate — 10 marks</li>
+            <li>Problem 2: Advanced — 10 marks</li>
+            <li>Algorithm design</li>
+            <li>Code implementation</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== SUMMARY TABLE ===== -->
+  <div class="table-section" id="summary">
+    <section>
+      <div class="sec-tag">Full Distribution</div>
+      <h2 class="sec-title">Complete Marks Summary</h2>
+      <p class="sec-desc">Our 40 internal marks are fully structured and ready for approval. The 60 external marks remain as governed by the university.</p>
+
+      <div class="table-wrap">
+        <table id="marks-table">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Authority</th>
+              <th>Marks</th>
+              <th style="min-width:160px">Weight</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="tr-yours">
+              <td><strong>Coding Assignments</strong><br><span style="font-size:11px;color:var(--muted)">Programming Tasks & Exercises</span></td>
+              <td><span class="type-badge badge-yours">✦ Dept. Controlled</span></td>
+              <td><span class="mnum" style="color:var(--a1)">15</span></td>
+              <td><div class="pbar"><div class="pfill" data-w="15" style="background:var(--a1)"></div></div></td>
+            </tr>
+            <tr class="tr-yours">
+              <td><strong>Attendance & Participation</strong><br><span style="font-size:11px;color:var(--muted)">Class Engagement</span></td>
+              <td><span class="type-badge badge-yours">✦ Dept. Controlled</span></td>
+              <td><span class="mnum" style="color:var(--a3)">5</span></td>
+              <td><div class="pbar"><div class="pfill" data-w="5" style="background:var(--a3)"></div></div></td>
+            </tr>
+            <tr class="tr-yours">
+              <td><strong>Mid-Term / Sessional Examination</strong><br><span style="font-size:11px;color:var(--muted)">Internal Exam</span></td>
+              <td><span class="type-badge badge-yours">✦ Dept. Controlled</span></td>
+              <td><span class="mnum" style="color:var(--a2)">20</span></td>
+              <td><div class="pbar"><div class="pfill" data-w="20" style="background:var(--a2)"></div></div></td>
+            </tr>
+            <tr class="tr-locked">
+              <td><strong>End-Semester Examination 🔒</strong><br><span style="font-size:11px;color:var(--muted)">University Governed — Unmodified</span></td>
+              <td><span class="type-badge badge-locked">University</span></td>
+              <td><span class="mnum" style="color:var(--muted)">60</span></td>
+              <td><div class="pbar"><div class="pfill" data-w="60" style="background:var(--locked)"></div></div></td>
+            </tr>
+            <tr class="tr-total">
+              <td>Grand Total</td>
+              <td></td>
+              <td style="color:var(--text)">100</td>
+              <td style="font-size:13px;font-family:'Space Mono',monospace;color:var(--a2)">Complete Assessment</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== CONCLUSION ===== -->
+  <div class="conclusion">
+    <div class="sec-tag" style="margin-bottom:12px">Why This Internal Model Works</div>
+    <h2>40 Marks, Maximum <span style="color:var(--a2)">Impact</span></h2>
+    <p>By structuring our 40 internal marks across coding practice, regular attendance, and a mid-semester check — we create consistent, measurable learning throughout the semester.</p>
+    <div class="pillars">
+      <div class="pillar">📈 Continuous Engagement</div>
+      <div class="pillar">💻 Practical Coding Skills</div>
+      <div class="pillar">🧠 Mid-Sem Accountability</div>
+      <div class="pillar">🏆 Holistic Student Growth</div>
+    </div>
+    <div class="dept-badge">
+      Proposed by · Ayush Sharma/Stuti Mam<br>
+      <span style="opacity:0.55;font-size:10px">Examination Framework · 2026</span>
+    </div>
+  </div>
+
+</div><!-- end content -->
+
+<script>
+// Cursor
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=-100,my=-100,rx=-100,ry=-100;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+(function ac(){cursor.style.left=mx-5+'px';cursor.style.top=my-5+'px';rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx-16+'px';ring.style.top=ry-16+'px';requestAnimationFrame(ac)})();
+
+// BG canvas
+const cv=document.getElementById('bg-canvas'),ctx=cv.getContext('2d');
+cv.width=window.innerWidth;cv.height=window.innerHeight;
+window.addEventListener('resize',()=>{cv.width=window.innerWidth;cv.height=window.innerHeight});
+const pts=Array.from({length:55},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.4+0.3,dx:(Math.random()-0.5)*0.28,dy:(Math.random()-0.5)*0.28,a:Math.random()*0.45+0.1,c:['#3B82F6','#06B6D4','#8B5CF6','#10B981'][Math.floor(Math.random()*4)]}));
+(function dp(){ctx.clearRect(0,0,cv.width,cv.height);pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.c;ctx.globalAlpha=p.a;ctx.fill();p.x+=p.dx;p.y+=p.dy;if(p.x<0||p.x>cv.width)p.dx*=-1;if(p.y<0||p.y>cv.height)p.dy*=-1});ctx.globalAlpha=1;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<110){ctx.beginPath();ctx.strokeStyle='#3B82F6';ctx.globalAlpha=(1-d/110)*0.07;ctx.lineWidth=0.5;ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke()}}requestAnimationFrame(dp)})();
+
+// Donut — internal portions bright, external muted
+const dc2=document.getElementById('donut-canvas').getContext('2d');
+const ddata=[
+  {val:15,color:'#3B82F6',glow:true},
+  {val:5,color:'#8B5CF6',glow:true},
+  {val:20,color:'#06B6D4',glow:true},
+  {val:60,color:'#2D3748',glow:false}
+];
+let ap=0;
+function drawD(p){
+  dc2.clearRect(0,0,300,300);
+  const cx=150,cy=150,OR=122,IR=84;
+  let sa=-Math.PI/2;
+  ddata.forEach(d=>{
+    const sl=(d.val/100)*2*Math.PI*p;
+    dc2.beginPath();
+    dc2.moveTo(cx+OR*Math.cos(sa),cy+OR*Math.sin(sa));
+    dc2.arc(cx,cy,OR,sa,sa+sl-0.025);
+    dc2.arc(cx,cy,IR,sa+sl-0.025,sa,true);
+    dc2.closePath();
+    dc2.fillStyle=d.color;
+    if(d.glow){dc2.shadowColor=d.color;dc2.shadowBlur=14}
+    dc2.fill();
+    dc2.shadowBlur=0;
+    sa+=sl;
+  });
+}
+(function ad(){ap+=0.02;if(ap>1)ap=1;drawD(ap);if(ap<1)requestAnimationFrame(ad)})();
+
+// Legend bar fills (yours items only)
+setTimeout(()=>{
+  document.querySelectorAll('.leg-item.yours-item').forEach(el=>{
+    el.querySelector('.leg-bar-fill').style.width=el.dataset.pct+'%';
+  });
+},500);
+
+// Card & exam card reveal
+const obs=new IntersectionObserver((entries)=>{
+  entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('visible'),i*130)});
+},{threshold:0.12});
+document.querySelectorAll('.comp-card').forEach(el=>obs.observe(el));
+
+// Attendance bars
+const aobs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting)document.querySelectorAll('.arow-fill').forEach((el,i)=>setTimeout(()=>el.style.width=el.dataset.w+'%',i*130));
+  });
+},{threshold:0.3});
+const ab=document.getElementById('attend-bars');
+if(ab)aobs.observe(ab);
+
+// Table progress bars
+const tobs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting)document.querySelectorAll('.pfill').forEach((el,i)=>setTimeout(()=>el.style.width=el.dataset.w+'%',i*160));
+  });
+},{threshold:0.3});
+const mt=document.getElementById('marks-table');
+if(mt)tobs.observe(mt);
+
+// Nav active
+window.addEventListener('scroll',()=>{
+  let cur='';
+  document.querySelectorAll('[id]').forEach(s=>{if(s.getBoundingClientRect().top<130)cur=s.id});
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+});
+</script>
+</body>
+</html>
